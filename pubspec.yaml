@@ -1,7 +1,7 @@
 name: homeocare_pro
 description: Complete Offline Multi-Platform Homeopathy Materia Medica, Repertory, Dosage, Composition, Prescription Billing & Stock Studio.
 publish_to: 'none'
-version: 1.0.29+29
+version: 1.0.30+30
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

@@ -5,18 +5,17 @@ set -euo pipefail
 
 PKG_ID="${1:-com.shibaji.homeocarepro}"
 PROJECT_ROOT="${2:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-PKG_PATH="${PKG_ID//./\/}"
 
 echo ">>> Applying unified package ID: $PKG_ID (root: $PROJECT_ROOT)"
 
-python3 - "$PKG_ID" "$PKG_PATH" "$PROJECT_ROOT" << 'PY'
+python3 - "$PKG_ID" "$PROJECT_ROOT" << 'PY'
 import re
 import sys
 from pathlib import Path
 
 pkg_id = sys.argv[1]
-pkg_path = sys.argv[2]
-root = Path(sys.argv[3]).resolve()
+pkg_path = pkg_id.replace(".", "/")
+root = Path(sys.argv[2]).resolve()
 
 def replace_in_file(path: Path, patterns):
     if not path.exists():

@@ -10,8 +10,8 @@ class AppMeta {
   static const String appName = 'HomeoCare Pro';
   static const String appTagline = 'Homeopathy Database & Clinic Studio';
   static const String packageId = 'com.shibaji.homeocarepro';
-  static const String version = '1.0.29';
-  static const int buildNumber = 29;
+  static const String version = '1.0.30';
+  static const int buildNumber = 30;
   static const String fullVersion = '$version+$buildNumber';
 
   /// Backend-only build-time edition flag (not exposed to end-user UI).
