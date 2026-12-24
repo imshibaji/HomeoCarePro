@@ -1,0 +1,267 @@
+name: HomeoCare Pro Multi-Platform Build & Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'homeocare-release-${{ github.ref }}'
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      app_version: ${{ steps.meta.outputs.app_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve version & release tag
+        id: meta
+        run: |
+          PUB_VER=$(grep '^version:' pubspec.yaml | head -n1 | awk '{print $2}' | cut -d'+' -f1)
+          if [ -z "$PUB_VER" ]; then
+            PUB_VER="1.0.0"
+          fi
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v${PUB_VER}"
+          fi
+          echo "app_version=${PUB_VER}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Resolved version: ${PUB_VER} | Release tag: ${TAG}"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+      - run: flutter create . --platforms=android,ios,web,windows,macos,linux --org com.shibaji --project-name=homeocare_pro
+      - run: bash scripts/set_package_id.sh com.shibaji.homeocarepro
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+
+  build-web:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+      - run: flutter create . --platforms=web --org com.shibaji --project-name=homeocare_pro
+      - run: bash scripts/set_package_id.sh com.shibaji.homeocarepro
+      - run: flutter pub get
+      - run: flutter build web --release --base-href "/HomeoCarePro/"
+      - run: cd build/web && zip -r ../../homeocare-pro-web.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: homeocare-pro-web.zip
+          if-no-files-found: error
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy-pages:
+    needs: build-web
+    if: always() && needs.build-web.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Web App to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+      - run: flutter create . --platforms=android --org com.shibaji --project-name=homeocare_pro
+      - run: bash scripts/set_package_id.sh com.shibaji.homeocarepro
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk homeocare-pro-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-build
+          path: homeocare-pro-android.apk
+          if-no-files-found: error
+
+  build-windows:
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+      - run: flutter create . --platforms=windows --org com.shibaji --project-name=homeocare_pro
+      - name: Apply unified package ID
+        shell: bash
+        run: bash scripts/set_package_id.sh com.shibaji.homeocarepro
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath homeocare-pro-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: homeocare-pro-windows.zip
+          if-no-files-found: error
+
+  build-linux:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+      - run: flutter create . --platforms=linux --org com.shibaji --project-name=homeocare_pro
+      - run: bash scripts/set_package_id.sh com.shibaji.homeocarepro
+      - run: flutter pub get
+      - run: flutter build linux --release
+      - run: cd build/linux/x64/release/bundle && zip -r ../../../../../homeocare-pro-linux.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-build
+          path: homeocare-pro-linux.zip
+          if-no-files-found: error
+
+  build-macos:
+    needs: prepare
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+      - run: flutter create . --platforms=macos --org com.shibaji --project-name=homeocare_pro
+      - run: bash scripts/set_package_id.sh com.shibaji.homeocarepro
+      - run: flutter pub get
+      - run: flutter build macos --release
+      - run: cd build/macos/Build/Products/Release && zip -r ../../../../../homeocare-pro-macos.zip "homeocare_pro.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-build
+          path: homeocare-pro-macos.zip
+          if-no-files-found: error
+
+  build-ios:
+    needs: prepare
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+      - run: flutter create . --platforms=ios --org com.shibaji --project-name=homeocare_pro
+      - run: bash scripts/set_package_id.sh com.shibaji.homeocarepro
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r homeocare-pro-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-build
+          path: homeocare-pro-ios-unsigned.ipa
+          if-no-files-found: error
+
+  publish-release:
+    needs: [prepare, build-web, build-android, build-windows, build-linux, build-macos, build-ios]
+    if: |
+      always() && (
+        needs.build-web.result == 'success' ||
+        needs.build-android.result == 'success' ||
+        needs.build-windows.result == 'success' ||
+        needs.build-linux.result == 'success' ||
+        needs.build-macos.result == 'success' ||
+        needs.build-ios.result == 'success'
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download all successful platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Verify downloaded assets & generate release notes
+        run: |
+          mkdir -p release-assets
+          TAG="${{ needs.prepare.outputs.release_tag }}"
+          echo "## HomeoCare Pro ${TAG} — Partial-Success Multi-Platform Release" > release_notes.md
+          echo "" >> release_notes.md
+          echo "Only platforms that built and uploaded cleanly are attached below. Any failed platform is marked **Pending / On Hold** and will not block this release." >> release_notes.md
+          echo "" >> release_notes.md
+          echo "### Platform Build Status" >> release_notes.md
+
+          check_asset() {
+            local label="$1"
+            local file="$2"
+            local job_result="$3"
+            if [ "$job_result" = "success" ] && [ -f "release-assets/${file}" ]; then
+              echo "- **${label}**: Published (\`${file}\`)" >> release_notes.md
+            else
+              echo "- **${label}**: Pending / On Hold (build result: \`${job_result}\`)" >> release_notes.md
+            fi
+          }
+
+          check_asset "Web App (ZIP + GitHub Pages)" "homeocare-pro-web.zip" "${{ needs.build-web.result }}"
+          check_asset "Android APK" "homeocare-pro-android.apk" "${{ needs.build-android.result }}"
+          check_asset "Windows (x64 ZIP)" "homeocare-pro-windows.zip" "${{ needs.build-windows.result }}"
+          check_asset "Linux (x64 ZIP)" "homeocare-pro-linux.zip" "${{ needs.build-linux.result }}"
+          check_asset "macOS (.app ZIP)" "homeocare-pro-macos.zip" "${{ needs.build-macos.result }}"
+          check_asset "iOS (Unsigned IPA)" "homeocare-pro-ios-unsigned.ipa" "${{ needs.build-ios.result }}"
+
+          echo "" >> release_notes.md
+          echo "### Live Web App" >> release_notes.md
+          if [ "${{ needs.build-web.result }}" = "success" ]; then
+            echo "- GitHub Pages: https://imshibaji.github.io/HomeoCarePro/" >> release_notes.md
+          else
+            echo "- GitHub Pages: Pending / On Hold (Web build did not complete)" >> release_notes.md
+          fi
+
+          echo "" >> release_notes.md
+          echo "### Downloaded Release Assets" >> release_notes.md
+          ls -lh release-assets/ >> release_notes.md
+
+      - name: Publish GitHub Release with successful builds only
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.release_tag }}
+          name: HomeoCare Pro ${{ needs.prepare.outputs.release_tag }}
+          body_path: release_notes.md
+          files: release-assets/*
+          fail_on_unmatched_files: false
+          make_latest: true

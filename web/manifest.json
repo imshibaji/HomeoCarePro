@@ -1,0 +1,10 @@
+{
+  "name": "HomeoCare Pro",
+  "short_name": "HomeoCare Pro",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f4f7f9",
+  "theme_color": "#0f4c5c",
+  "description": "Offline-ready Homeopathy Materia Medica, Repertory, Composition, Prescription Billing & Stock Studio.",
+  "orientation": "portrait-primary"
+}
