@@ -4,7 +4,7 @@ import 'package:homeocare_pro/config/app_meta.dart';
 import 'package:homeocare_pro/services/update_service.dart';
 
 void main() {
-  test('AppMeta matches Flutter release v1.0.28, package ID & GitHub repo', () {
+  test('AppMeta matches Flutter release v1.0.29, package ID & GitHub repo', () {
     expect(AppMeta.appName, 'HomeoCare Pro');
     expect(AppMeta.packageId, 'com.shibaji.homeocarepro');
     expect(AppMeta.githubOwner, 'imshibaji');
@@ -13,9 +13,9 @@ void main() {
       AppMeta.releasesApiUrl,
       'https://api.github.com/repos/imshibaji/HomeoCarePro/releases/latest',
     );
-    expect(AppMeta.version, '1.0.28');
-    expect(AppMeta.buildNumber, 28);
-    expect(AppMeta.fullVersion, '1.0.28+28');
+    expect(AppMeta.version, '1.0.29');
+    expect(AppMeta.buildNumber, 29);
+    expect(AppMeta.fullVersion, '1.0.29+29');
   });
 
   test('AppThemeMode parses auto, day, and night keys accurately', () {
