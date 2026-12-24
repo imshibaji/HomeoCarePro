@@ -1358,6 +1358,41 @@
     gap: 6px;
   }
 
+
+  /* === Practitioner App Download Banner === */
+  .download-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 22px 0 14px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(15, 107, 91, 0.35);
+    background: linear-gradient(135deg, rgba(15, 107, 91, 0.10), rgba(15, 107, 91, 0.03));
+  }
+  [data-theme="dark"] .download-banner {
+    background: linear-gradient(135deg, rgba(45, 212, 191, 0.12), rgba(15, 23, 42, 0.45));
+    border-color: rgba(45, 212, 191, 0.3);
+  }
+  .download-banner .dl-info { flex: 1 1 260px; min-width: 220px; }
+  .download-banner h4 { margin: 0 0 4px; font-size: 15px; color: var(--text); }
+  .download-banner p { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .dl-platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
 </style>
 </head>
 <body>
@@ -1395,6 +1430,7 @@
           <button class="btn btn-sm btn-danger" id="btnAdminLogout" style="padding:3px 8px;font-size:11px;">লগআউট</button>
         </div>
       </div>
+      <a class="btn btn-sm btn-primary dl-btn" href="https://github.com/imshibaji/HomeoCarePro/releases/latest" target="_blank" rel="noopener noreferrer" style="justify-content:center;">⬇️ প্র্যাকটিস অ্যাপ ডাউনলোড</a>
       <button class="btn btn-sm" id="btnSidebarTheme">🌙 ডার্ক মোড</button>
       <button class="btn btn-sm" id="btnOpenGuide">🧭 অ্যাপ নেভিগেশন গাইড</button>
     </div>
@@ -1520,6 +1556,21 @@
             <strong>ভবিষ্যতে আপডেট ও এডিট</strong>
             <p>যেকোনো ওষুধ, রোগ, লক্ষণ বা কম্বিনেশন এডিট বা নতুন যোগ করুন। সব পরিবর্তন লোকালি সেভ ও JSON হিসেবে ডাউনলোড করা যাবে।</p>
           </button>
+        </div>
+
+        <div class="download-banner">
+          <div class="dl-info">
+            <h4>💻 ডক্টর ও প্র্যাকটিশনারদের জন্য HomeoCare Pro ডাউনলোড করুন</h4>
+            <p>আপনার ক্লিনিক বা ব্যক্তিগত প্র্যাকটিসের জন্য সম্পূর্ণ অ্যাপটি আপনার ডিভাইস/সিস্টেম অনুযায়ী সর্বশেষ রিলিজ থেকে সরাসরি ডাউনলোড করে ব্যবহার করুন।</p>
+            <div class="dl-platforms">
+              <span class="badge">Android (APK)</span>
+              <span class="badge">Windows</span>
+              <span class="badge">macOS</span>
+              <span class="badge">Linux</span>
+              <span class="badge">iOS</span>
+            </div>
+          </div>
+          <a class="btn btn-primary dl-btn" href="https://github.com/imshibaji/HomeoCarePro/releases/latest" target="_blank" rel="noopener noreferrer">⬇️ অ্যাপ ডাউনলোড করুন (Latest Release)</a>
         </div>
 
         <div class="disclaimer">
@@ -1649,6 +1700,13 @@
         </div>
         <div class="filter-pills" id="usageCategoryPills"></div>
         <div class="guide-grid" id="usageGrid"></div>
+        <div class="download-banner">
+          <div class="dl-info">
+            <h4>🩺 নিজের প্র্যাকটিসের জন্য HomeoCare Pro অ্যাপ ব্যবহার করতে চান?</h4>
+            <p>হোমিওপ্যাথি চিকিৎসক ও প্র্যাকটিশনাররা নিচের লিংক থেকে Windows, macOS, Linux, Android বা iOS—নিজের সিস্টেম অনুযায়ী সর্বশেষ ভার্সন ডাউনলোড করতে পারবেন।</p>
+          </div>
+          <a class="btn btn-primary dl-btn" href="https://github.com/imshibaji/HomeoCarePro/releases/latest" target="_blank" rel="noopener noreferrer">⬇️ ডাউনলোড পেজে যান</a>
+        </div>
       </section>
 
       <!-- COMPOSITIONS VIEW -->
